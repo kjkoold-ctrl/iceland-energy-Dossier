@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iceland Energy Systems Architecture & Future Research Dossier</title>
+    
+    <!-- SEO & Social OpenGraph Metadata -->
+    <meta name="description" content="Interactive systems architecture, 3D turbine digital twin, thermodynamic simulator, and engineering research roadmap based on field study at Reykjavik University and Icelandic geothermal infrastructure.">
+    <meta property="og:title" content="Iceland Energy Architecture & Systems Research">
+    <meta property="og:description" content="Explore an interactive 3D digital twin, thermodynamic simulator, and telemetry architecture for a 100% clean grid base-load.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Fonts & Preconnect -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" xintegrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Three.js for 3D Digital Twin Simulation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            950: '#070b14',
+                            900: '#0b132b',
+                            800: '#141d36',
+                            700: '#1e294b',
+                            600: '#2e3d6b'
+                        },
+                        emerald: {
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857'
+                        },
+                        cyan: {
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9'
+                        },
+                        amber: {
+                            400: '#fbbf24',
+                            500: '#f59e0b'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'Inter', '-apple-system', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            color: #e2e8f0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+            letter-spacing: -0.01em;
+        }
+
+        /* Glass & Panel Surfaces */
+        .glass-panel {
+            background: rgba(14, 23, 47, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-panel-glow {
+            background: linear-gradient(180deg, rgba(20, 29, 54, 0.9) 0%, rgba(11, 19, 43, 0.95) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.7), 0 0 35px -10px rgba(16, 185, 129, 0.15);
+        }
+
+        /* Accessible Focus Indicators */
+        a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+            outline: 2px solid #38bdf8 !important;
+            outline-offset: 2px !important;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e294b;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+
+        .bg-grid-pattern {
+            background-size: 36px 36px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+
+        /* 3D Canvas Container */
+        #three-canvas-container {
+            position: relative;
+            width: 100%;
+            height: 380px;
+            border-radius: 1rem;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #0f1936 0%, #070b14 100%);
+            cursor: grab;
+        }
+        #three-canvas-container:active {
+            cursor: grabbing;
+        }
+
+        @media print {
+            .no-print { display: none !important; }
+            body { background: #ffffff !important; color: #000000 !important; }
+            .glass-panel, .glass-panel-glow { background: #ffffff !important; border: 1px solid #ddd !important; box-shadow: none !important; color: #000 !important; }
+        }
+    </style>
+</head>
+<body class="bg-grid-pattern antialiased min-h-screen selection:bg-emerald-500 selection:text-navy-950">
+
+    <!-- Skip to Main Content for Accessibility -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 z-50 px-4 py-2 bg-emerald-500 text-navy-950 font-bold text-xs rounded shadow-lg">
+        Skip to main content
+    </a>
+
+    <!-- Application Navigation Header -->
+    <header class="sticky top-0 z-40 glass-panel border-b border-white/10 px-6 py-4" role="banner">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-emerald-500 to-cyan-500 text-navy-950 flex items-center justify-center font-black text-sm tracking-tighter shadow-lg shadow-emerald-500/20" aria-hidden="true">
+                    <i class="fa-solid fa-atom text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold tracking-tight text-white flex items-center gap-2">
+                        ICELAND ENERGY ARCHITECTURE
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono border border-emerald-500/30 uppercase tracking-wider">RU × TGP</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 font-mono">Thermodynamics • 3D Digital Twin • Subsurface Storage</p>
+                </div>
+            </div>
+
+            <!-- Header Action Controls -->
+            <nav class="flex items-center gap-2.5 no-print" aria-label="Page Controls">
+                <button type="button" onclick="scrollToSection('digital-twin-section')" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-cyan-300 text-xs font-semibold border border-cyan-500/30 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-cube text-cyan-400"></i> 3D Digital Twin
+                </button>
+                <button type="button" onclick="scrollToSection('simulator')" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-emerald-300 text-xs font-semibold border border-emerald-500/30 transition-all flex items-center gap-1.5">
+                    <i class="fa-solid fa-sliders text-emerald-400"></i> Simulator
+                </button>
+                <button type="button" onclick="scrollToSection('architecture')" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 text-xs font-semibold border border-white/10 transition-all">
+                    System Pipeline
+                </button>
+                <button type="button" onclick="openLinkedInModal()" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-navy-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-all transform hover:-translate-y-0.5" aria-haspopup="dialog" aria-expanded="false" id="btn-open-share">
+                    <i class="fa-brands fa-linkedin text-sm" aria-hidden="true"></i> Share Research
+                </button>
+                <button type="button" onclick="copyPageLink()" class="p-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-400 hover:text-white text-xs border border-white/10 transition-all" title="Copy Direct Page Link" aria-label="Copy Direct Page Link">
+                    <i class="fa-solid fa-link" aria-hidden="true"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <!-- Hero Section / Executive Brief -->
+        <section class="max-w-7xl mx-auto px-6 pt-12 pb-8" aria-labelledby="hero-title">
+            <div class="glass-panel-glow rounded-3xl p-8 md:p-12 relative overflow-hidden">
+                <div class="absolute -right-20 -bottom-20 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-20 -top-20 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="relative z-10 max-w-4xl space-y-6">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-mono text-xs uppercase tracking-wider">
+                        <i class="fa-solid fa-circle text-[8px] animate-pulse"></i> Engineering Capstone & Research Roadmap
+                    </div>
+
+                    <h2 id="hero-title" class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                        Closed-Loop Geothermal Power & Live Virtual Systems
+                    </h2>
+
+                    <p class="text-slate-300 text-base md:text-lg leading-relaxed font-normal">
+                        An applied engineering investigation conducted across Icelandic geothermal reservoirs (Hellisheiði) and hydro systems (Ljósafoss). This project models the integration of multi-stage flash thermodynamic cycles with real-time virtual telemetry (Metapoint) to accelerate engineering education pipelines.
+                    </p>
+
+                    <!-- Core Metrics Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
+                        <div class="glass-panel rounded-2xl p-4 border-l-4 border-emerald-500">
+                            <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Energy Density</div>
+                            <div class="text-2xl font-bold text-white mt-1 font-mono">1,820 <span class="text-xs font-normal text-emerald-400">kJ/kg</span></div>
+                            <div class="text-[11px] text-slate-400 mt-1">Superheated reservoir steam</div>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-4 border-l-4 border-cyan-500">
+                            <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Clean Grid Ratio</div>
+                            <div class="text-2xl font-bold text-white mt-1 font-mono">99.9% <span class="text-xs font-normal text-cyan-400">Clean</span></div>
+                            <div class="text-[11px] text-slate-400 mt-1">Hydro (68.2%) + Geo (31.8%)</div>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-4 border-l-4 border-indigo-500">
+                            <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">System Latency</div>
+                            <div class="text-2xl font-bold text-white mt-1 font-mono">&lt; 42 <span class="text-xs font-normal text-indigo-400">ms</span></div>
+                            <div class="text-[11px] text-slate-400 mt-1">Plant sensor to digital twin</div>
+                        </div>
+                        <div class="glass-panel rounded-2xl p-4 border-l-4 border-amber-500">
+                            <div class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Carbon Storage</div>
+                            <div class="text-2xl font-bold text-white mt-1 font-mono">95% <span class="text-xs font-normal text-amber-400">24 mo</span></div>
+                            <div class="text-[11px] text-slate-400 mt-1">Basalt mineral storage (Carbfix)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3D Digital Twin & Live Equipment Visualizer -->
+        <section id="digital-twin-section" class="max-w-7xl mx-auto px-6 py-8" aria-labelledby="digital-twin-title">
+            <div class="glass-panel rounded-3xl p-8 border border-cyan-500/30 shadow-xl shadow-cyan-500/5">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Interactive Physical Tool</span>
+                            <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 font-mono text-[10px] border border-cyan-500/30 animate-pulse">Live 3D Twin</span>
+                        </div>
+                        <h3 id="digital-twin-title" class="text-2xl font-bold text-white mt-1">Geothermal Dual-Expansion Turbine & Wellhead Twin</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-400">
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-arrows-up-down-left-right text-cyan-400"></i> Click & Drag to Orbit</span>
+                        <span class="flex items-center gap-1.5"><i class="fa-solid fa-gauge-high text-emerald-400"></i> Slider Linked (RPM & Thermal Glow)</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <!-- 3D Canvas Viewport -->
+                    <div class="lg:col-span-8 relative">
+                        <div id="three-canvas-container">
+                            <!-- Overlay Telemetry HUD -->
+                            <div class="absolute top-4 left-4 z-10 glass-panel px-3.5 py-2 rounded-xl border border-white/10 text-xs font-mono space-y-1 pointer-events-none">
+                                <div class="text-[10px] text-slate-400 uppercase tracking-widest">Turbine Velocity</div>
+                                <div class="text-emerald-400 font-bold text-sm"><span id="hud-rpm">3,000</span> RPM</div>
+                                <div class="text-slate-400 text-[10px]">Stator Temperature: <span id="hud-temp" class="text-cyan-300 font-bold">220.4 °C</span></div>
+                            </div>
+                            <div class="absolute bottom-4 right-4 z-10 glass-panel px-3 py-1.5 rounded-lg border border-white/10 text-[11px] font-mono text-slate-400 pointer-events-none flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+                                Synchronous Rotor State
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Equipment Callout Details -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <div class="glass-panel p-4 rounded-xl border border-white/10">
+                            <div class="flex items-center gap-2 text-xs font-mono text-emerald-400 uppercase mb-1">
+                                <i class="fa-solid fa-fan"></i> Component 01: Reaction Turbine
+                            </div>
+                            <h4 class="text-sm font-bold text-white">Dual-Flow Low Pressure Rotor</h4>
+                            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                Modeled after Mitsubishi Heavy 303 MW geothermal dual-expansion units. Rotation speed scales directly with your mass flow ($\dot{m}$) and pressure ($P_{wh}$) inputs.
+                            </p>
+                        </div>
+
+                        <div class="glass-panel p-4 rounded-xl border border-white/10">
+                            <div class="flex items-center gap-2 text-xs font-mono text-cyan-400 uppercase mb-1">
+                                <i class="fa-solid fa-bore-hole"></i> Component 02: High-T Wellhead
+                            </div>
+                            <h4 class="text-sm font-bold text-white">Master Gate & Flashing Choke</h4>
+                            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                Regulates superheated geothermal brine entering cyclonic separators. Thermal glow intensity indicates borehole temperature variations.
+                            </p>
+                        </div>
+
+                        <div class="glass-panel p-4 rounded-xl border border-white/10">
+                            <div class="flex items-center gap-2 text-xs font-mono text-amber-400 uppercase mb-1">
+                                <i class="fa-solid fa-cube"></i> Component 03: Mineralization Loop
+                            </div>
+                            <h4 class="text-sm font-bold text-white">Carbfix In-Situ Re-Injection</h4>
+                            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                Gas effluent containing $CO_2$ is dissolved in water at 25 bar and pumped back into porous basalt formations for calcite lockup.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MECE Framework Overview -->
+        <section class="max-w-7xl mx-auto px-6 py-8" aria-labelledby="framework-title">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">Engineering Framework</span>
+                    <h3 id="framework-title" class="text-2xl md:text-3xl font-bold text-white mt-1">System Architecture Breakdown</h3>
+                </div>
+                <p class="text-xs text-slate-400 max-w-md">
+                    Structured systems breakdown of energy extraction, conversion, telemetry streaming, and grid integration.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Domain 1 -->
+                <div class="glass-panel rounded-2xl p-6 relative flex flex-col justify-between hover:border-emerald-500/50 transition-all group">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-base mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-volcano"></i>
+                        </div>
+                        <div class="text-xs font-mono text-emerald-400 mb-2">01 / RESERVOIR</div>
+                        <h4 class="text-lg font-bold text-white mb-2">Thermal Extraction</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            Thermodynamic characterization of high-enthalpy volcanic reservoirs (200°C–320°C). Optimization of dual-flash steam expansion, droplet separation, and non-condensable gas stripping.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-white/5 font-mono text-xs text-slate-400 flex justify-between">
+                        <span>Enthalpy</span>
+                        <span class="text-emerald-400 font-bold">Δh = q - w</span>
+                    </div>
+                </div>
+
+                <!-- Domain 2 -->
+                <div class="glass-panel rounded-2xl p-6 relative flex flex-col justify-between hover:border-cyan-500/50 transition-all group">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-base mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <div class="text-xs font-mono text-cyan-400 mb-2">02 / TELEMETRY</div>
+                        <h4 class="text-lg font-bold text-white mb-2">Digital Twin</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            Integration of plant SCADA metrics with the 3D Metapoint spatial engine. Real-time bi-directional telemetry streaming for live virtual engineering labs.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-white/5 font-mono text-xs text-slate-400 flex justify-between">
+                        <span>Protocol</span>
+                        <span class="text-cyan-400 font-bold">MQTT Stream</span>
+                    </div>
+                </div>
+
+                <!-- Domain 3 -->
+                <div class="glass-panel rounded-2xl p-6 relative flex flex-col justify-between hover:border-amber-500/50 transition-all group">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 text-base mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-cube"></i>
+                        </div>
+                        <div class="text-xs font-mono text-amber-400 mb-2">03 / MINERALIZATION</div>
+                        <h4 class="text-lg font-bold text-white mb-2">Carbon Capture</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            In-situ carbon dioxide and hydrogen sulfide mineralization kinetics in basalt formations. Dissolution at 25 bar pressure, preventing gas release via permanent stone synthesis.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-white/5 font-mono text-xs text-slate-400 flex justify-between">
+                        <span>Reaction</span>
+                        <span class="text-amber-400 font-bold">Ca²⁺ → CaCO₃</span>
+                    </div>
+                </div>
+
+                <!-- Domain 4 -->
+                <div class="glass-panel rounded-2xl p-6 relative flex flex-col justify-between hover:border-indigo-500/50 transition-all group">
+                    <div>
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-base mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div class="text-xs font-mono text-indigo-400 mb-2">04 / STABILITY</div>
+                        <h4 class="text-lg font-bold text-white mb-2">Grid Dynamics</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            Frequency containment reserve (FCR) management across an isolated grid. Balancing synchronous hydroelectric inertia with constant base-load geothermal generation.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-white/5 font-mono text-xs text-slate-400 flex justify-between">
+                        <span>Target</span>
+                        <span class="text-indigo-400 font-bold">50.00 Hz</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Pipeline Schema -->
+        <section id="architecture" class="max-w-7xl mx-auto px-6 py-8" aria-labelledby="pipeline-title">
+            <div class="glass-panel rounded-3xl p-8 border border-white/10">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">System Pipeline</span>
+                        <h3 id="pipeline-title" class="text-2xl font-bold text-white">End-to-End Operational Pipeline</h3>
+                    </div>
+                    <div class="text-xs text-slate-400 font-mono">
+                        Select a stage to inspect engineering parameters
+                    </div>
+                </div>
+
+                <!-- Pipeline Buttons (Semantic & Keyboard Accessible) -->
+                <div class="w-full overflow-x-auto pb-4">
+                    <div class="min-w-[860px] p-6 bg-navy-950 rounded-2xl border border-white/5">
+                        <div class="grid grid-cols-5 gap-3 relative" role="tablist" aria-label="Pipeline Stages">
+                            <!-- Node 1 -->
+                            <button type="button" role="tab" aria-selected="true" aria-controls="node-detail-panel" onclick="selectNode('subsurface')" id="node-subsurface" class="arch-node p-4 rounded-xl bg-navy-900 border-2 border-emerald-500 shadow-lg shadow-emerald-500/10 text-left transition-all hover:scale-105">
+                                <div class="text-emerald-400 text-[11px] font-mono font-bold mb-1">01 / EXTRACTION</div>
+                                <div class="text-sm font-semibold text-white mb-1">Production Well</div>
+                                <p class="text-[11px] text-slate-400">Deep extraction (2,500m) at 300°C and 25 bar.</p>
+                            </button>
+
+                            <!-- Node 2 -->
+                            <button type="button" role="tab" aria-selected="false" aria-controls="node-detail-panel" onclick="selectNode('separator')" id="node-separator" class="arch-node p-4 rounded-xl bg-navy-900 border border-white/10 hover:border-cyan-500 text-left transition-all hover:scale-105">
+                                <div class="text-cyan-400 text-[11px] font-mono font-bold mb-1">02 / SEPARATION</div>
+                                <div class="text-sm font-semibold text-white mb-1">Flash Separator</div>
+                                <p class="text-[11px] text-slate-400">Cyclonic steam separation with zero moisture carryover.</p>
+                            </button>
+
+                            <!-- Node 3 -->
+                            <button type="button" role="tab" aria-selected="false" aria-controls="node-detail-panel" onclick="selectNode('powergen')" id="node-powergen" class="arch-node p-4 rounded-xl bg-navy-900 border border-white/10 hover:border-indigo-500 text-left transition-all hover:scale-105">
+                                <div class="text-indigo-400 text-[11px] font-mono font-bold mb-1">03 / GENERATION</div>
+                                <div class="text-sm font-semibold text-white mb-1">Turbine Hall</div>
+                                <p class="text-[11px] text-slate-400">Dual-flow turbines generating 303 MW electrical power.</p>
+                            </button>
+
+                            <!-- Node 4 -->
+                            <button type="button" role="tab" aria-selected="false" aria-controls="node-detail-panel" onclick="selectNode('telemetry')" id="node-telemetry" class="arch-node p-4 rounded-xl bg-navy-900 border border-white/10 hover:border-emerald-500 text-left transition-all hover:scale-105">
+                                <div class="text-emerald-400 text-[11px] font-mono font-bold mb-1">04 / TELEMETRY</div>
+                                <div class="text-sm font-semibold text-white mb-1">Digital Gateway</div>
+                                <p class="text-[11px] text-slate-400">Real-time SCADA ingestion driving 3D virtual spatial twin.</p>
+                            </button>
+
+                            <!-- Node 5 -->
+                            <button type="button" role="tab" aria-selected="false" aria-controls="node-detail-panel" onclick="selectNode('consumer')" id="node-consumer" class="arch-node p-4 rounded-xl bg-navy-900 border border-white/10 hover:border-amber-500 text-left transition-all hover:scale-105">
+                                <div class="text-amber-400 text-[11px] font-mono font-bold mb-1">05 / DISTRIBUTION</div>
+                                <div class="text-sm font-semibold text-white mb-1">Learning Hub</div>
+                                <p class="text-[11px] text-slate-400">Verified certification portal and remote engineering labs.</p>
+                            </button>
+                        </div>
+
+                        <!-- Selected Detail Region (Live Announcement for Screen Readers) -->
+                        <div id="node-detail-panel" role="tabpanel" aria-live="polite" class="mt-6 p-5 rounded-xl bg-navy-900/90 border border-emerald-500/30">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 id="node-title" class="text-base font-bold text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-gears text-emerald-400"></i> Production Well & Reservoir Extraction
+                                </h4>
+                                <span id="node-tag" class="text-xs font-mono px-2 py-1 rounded bg-emerald-500/20 text-emerald-300">THERMAL EXERGY: 1,820 kJ/kg</span>
+                            </div>
+                            <p id="node-desc" class="text-xs text-slate-300 leading-relaxed mb-4">
+                                High-temperature boreholes access basalt formations down to volcanic boundaries. Fluid surfaces as a two-phase mixture (steam and brine). Wellhead valves regulate flow rates to maintain boiling equilibrium.
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs text-slate-400">
+                                <div class="p-3 bg-navy-950 rounded-lg border border-white/5">
+                                    <span class="text-slate-500 block text-[10px]">OPERATING PRESSURE</span>
+                                    <span id="node-param1" class="text-white font-bold">24.5 bar</span>
+                                </div>
+                                <div class="p-3 bg-navy-950 rounded-lg border border-white/5">
+                                    <span class="text-slate-500 block text-[10px]">FLUID QUALITY</span>
+                                    <span id="node-param2" class="text-white font-bold">Saturated (x = 0.32)</span>
+                                </div>
+                                <div class="p-3 bg-navy-950 rounded-lg border border-white/5">
+                                    <span class="text-slate-500 block text-[10px]">OBJECTIVE</span>
+                                    <span id="node-param3" class="text-emerald-400 font-bold">Zero Wall Flashing</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Thermodynamic Sandbox & Simulator -->
+        <section id="simulator" class="max-w-7xl mx-auto px-6 py-8" aria-labelledby="simulator-title">
+            <div class="glass-panel-glow rounded-3xl p-8 border border-emerald-500/20">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-mono uppercase tracking-wider text-emerald-400">System Simulator</span>
+                        <h3 id="simulator-title" class="text-2xl font-bold text-white">Thermodynamic & Storage Simulator</h3>
+                    </div>
+                    <!-- Presets Bar -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs text-slate-400 font-mono">Presets:</span>
+                        <button type="button" onclick="loadPreset('baseline')" class="px-2.5 py-1 rounded bg-navy-800 hover:bg-navy-700 text-xs text-slate-200 border border-white/10">Hellisheiði Baseline</button>
+                        <button type="button" onclick="loadPreset('supercritical')" class="px-2.5 py-1 rounded bg-navy-800 hover:bg-navy-700 text-xs text-slate-200 border border-white/10">High Enthalpy</button>
+                        <button type="button" onclick="loadPreset('max_sequestration')" class="px-2.5 py-1 rounded bg-navy-800 hover:bg-navy-700 text-xs text-slate-200 border border-white/10">Max Storage</button>
+                        <button type="button" onclick="resetDefaults()" class="px-2.5 py-1 rounded bg-navy-800 hover:bg-navy-700 text-xs text-slate-400 hover:text-white border border-white/10" title="Reset to Defaults">Reset</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Controls Form -->
+                    <form class="lg:col-span-5 space-y-5 bg-navy-950/90 p-6 rounded-2xl border border-white/5" onsubmit="event.preventDefault();">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider font-mono flex items-center gap-2">
+                                <i class="fa-solid fa-sliders text-emerald-400"></i> Reservoir Inputs
+                            </h4>
+                            <span class="text-[11px] text-emerald-400 font-mono">Real-Time Sync</span>
+                        </div>
+
+                        <!-- Slider 1: Wellhead Pressure -->
+                        <div>
+                            <div class="flex justify-between text-xs font-mono mb-1.5">
+                                <label for="input-pressure" class="text-slate-300">Wellhead Pressure ($P_{wh}$)</label>
+                                <span id="val-pressure" class="text-emerald-400 font-bold" aria-live="polite">22.0 bar</span>
+                            </div>
+                            <input type="range" id="input-pressure" min="10" max="40" step="0.5" value="22" class="w-full accent-emerald-500 cursor-pointer" oninput="recalculateSimulation()" aria-valuemin="10" aria-valuemax="40" aria-valuenow="22" aria-valuetext="22.0 bar">
+                        </div>
+
+                        <!-- Slider 2: Mass Flow Rate -->
+                        <div>
+                            <div class="flex justify-between text-xs font-mono mb-1.5">
+                                <label for="input-flow" class="text-slate-300">Mass Flow Rate ($\dot{m}$)</label>
+                                <span id="val-flow" class="text-cyan-400 font-bold" aria-live="polite">450 kg/s</span>
+                            </div>
+                            <input type="range" id="input-flow" min="100" max="900" step="25" value="450" class="w-full accent-cyan-500 cursor-pointer" oninput="recalculateSimulation()" aria-valuemin="100" aria-valuemax="900" aria-valuenow="450" aria-valuetext="450 kg per second">
+                        </div>
+
+                        <!-- Slider 3: Dissolved CO2 -->
+                        <div>
+                            <div class="flex justify-between text-xs font-mono mb-1.5">
+                                <label for="input-co2" class="text-slate-300">Dissolved $CO_2$ Concentration</label>
+                                <span id="val-co2" class="text-amber-400 font-bold" aria-live="polite">28.0 g/L</span>
+                            </div>
+                            <input type="range" id="input-co2" min="5" max="50" step="1" value="28" class="w-full accent-amber-500 cursor-pointer" oninput="recalculateSimulation()" aria-valuemin="5" aria-valuemax="50" aria-valuenow="28" aria-valuetext="28.0 grams per liter">
+                        </div>
+
+                        <!-- Slider 4: Turbine Efficiency -->
+                        <div>
+                            <div class="flex justify-between text-xs font-mono mb-1.5">
+                                <label for="input-eta" class="text-slate-300">Turbine Efficiency ($\eta_{isen}$)</label>
+                                <span id="val-eta" class="text-indigo-400 font-bold" aria-live="polite">88.5 %</span>
+                            </div>
+                            <input type="range" id="input-eta" min="70" max="96" step="0.5" value="88.5" class="w-full accent-indigo-500 cursor-pointer" oninput="recalculateSimulation()" aria-valuemin="70" aria-valuemax="96" aria-valuenow="88.5" aria-valuetext="88.5 percent">
+                        </div>
+
+                        <!-- Export Utility Bar -->
+                        <div class="pt-3 border-t border-white/5 flex flex-wrap gap-2">
+                            <button type="button" onclick="exportDataJSON()" class="px-2.5 py-1.5 rounded bg-navy-900 hover:bg-navy-800 text-slate-300 hover:text-white text-xs font-mono border border-white/10 flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-code text-cyan-400" aria-hidden="true"></i> JSON
+                            </button>
+                            <button type="button" onclick="exportDataCSV()" class="px-2.5 py-1.5 rounded bg-navy-900 hover:bg-navy-800 text-slate-300 hover:text-white text-xs font-mono border border-white/10 flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-csv text-emerald-400" aria-hidden="true"></i> CSV
+                            </button>
+                            <button type="button" onclick="copyConfigURL()" class="px-2.5 py-1.5 rounded bg-navy-900 hover:bg-navy-800 text-slate-300 hover:text-white text-xs font-mono border border-white/10 flex items-center gap-1.5">
+                                <i class="fa-solid fa-share text-amber-400" aria-hidden="true"></i> Copy State URL
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Real-Time Computed Outputs -->
+                    <div class="lg:col-span-7 flex flex-col justify-between space-y-5" role="region" aria-label="Simulation Calculations">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="glass-panel p-4 rounded-2xl border-t-2 border-emerald-500">
+                                <span class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Electrical Output</span>
+                                <div id="res-power" class="text-2xl font-bold text-white mt-1 font-mono">148.2 <span class="text-xs font-normal text-emerald-400">MWe</span></div>
+                                <p class="text-[11px] text-slate-400 mt-1">Powers <strong id="res-homes" class="text-slate-200">123,500</strong> homes</p>
+                            </div>
+
+                            <div class="glass-panel p-4 rounded-2xl border-t-2 border-cyan-500">
+                                <span class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Thermal Yield</span>
+                                <div id="res-thermal" class="text-2xl font-bold text-white mt-1 font-mono">284.6 <span class="text-xs font-normal text-cyan-400">MWth</span></div>
+                                <p class="text-[11px] text-slate-400 mt-1">District heating at 85°C</p>
+                            </div>
+
+                            <div class="glass-panel p-4 rounded-2xl border-t-2 border-amber-500">
+                                <span class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Carbon Stored</span>
+                                <div id="res-co2-mineral" class="text-2xl font-bold text-white mt-1 font-mono">39.7 <span class="text-xs font-normal text-amber-400">kTon/yr</span></div>
+                                <p class="text-[11px] text-slate-400 mt-1">Mineralized solid calcite</p>
+                            </div>
+
+                            <div class="glass-panel p-4 rounded-2xl border-t-2 border-indigo-500">
+                                <span class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">System Efficiency</span>
+                                <div id="res-exergy" class="text-2xl font-bold text-white mt-1 font-mono">51.4 <span class="text-xs font-normal text-indigo-400">%</span></div>
+                                <p class="text-[11px] text-slate-400 mt-1">Second-law exergy balance</p>
+                            </div>
+                        </div>
+
+                        <!-- Energy Distribution Bar -->
+                        <div class="p-5 bg-navy-950/90 rounded-2xl border border-white/5 space-y-2">
+                            <div class="flex justify-between text-xs font-mono">
+                                <span class="text-slate-400">Energy Distribution</span>
+                                <span class="text-emerald-400">Cascaded Heat & Power</span>
+                            </div>
+                            <div class="w-full h-3 bg-navy-900 rounded-full overflow-hidden flex" role="progressbar" aria-label="Energy balance distribution" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                                <div id="bar-elec" class="h-full bg-emerald-500 transition-all duration-300" style="width: 35%" title="Electricity Generation"></div>
+                                <div id="bar-district" class="h-full bg-cyan-500 transition-all duration-300" style="width: 45%" title="District Heating"></div>
+                                <div id="bar-losses" class="h-full bg-slate-700 transition-all duration-300" style="width: 20%" title="Condensation/Losses"></div>
+                            </div>
+                            <div class="flex justify-between text-[11px] font-mono text-slate-400 pt-1">
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Electricity (<span id="pct-elec">35%</span>)</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-cyan-500"></span> District Heat (<span id="pct-heat">45%</span>)</span>
+                                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-slate-700"></span> Return Loop (<span id="pct-reinj">20%</span>)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Future Research Roadmap -->
+        <section class="max-w-7xl mx-auto px-6 py-8" aria-labelledby="research-title">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-wider text-cyan-400">Research Trajectory</span>
+                    <h3 id="research-title" class="text-2xl font-bold text-white mt-1">Next-Generation Research Areas</h3>
+                </div>
+                <p class="text-xs text-slate-400 max-w-md">
+                    Bridging current undergraduate engineering systems into advanced graduate and industry research vectors.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Vector 1 -->
+                <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between border-t-4 border-emerald-500 hover:border-emerald-400 transition-all">
+                    <div>
+                        <div class="text-xs font-mono text-emerald-400 mb-2">VECTOR 01</div>
+                        <h4 class="text-lg font-bold text-white mb-2">Supercritical Geothermal Fluids</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            Investigating supercritical water states (T &gt; 374°C, P &gt; 221 bar) near magma chambers to model 10x energy output per well using advanced fluid dynamics.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-white/5 text-xs font-mono text-slate-400">
+                        Target: &gt; 50 MW per wellbore
+                    </div>
+                </div>
+
+                <!-- Vector 2 -->
+                <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between border-t-4 border-cyan-500 hover:border-cyan-400 transition-all">
+                    <div>
+                        <div class="text-xs font-mono text-cyan-400 mb-2">VECTOR 02</div>
+                        <h4 class="text-lg font-bold text-white mb-2">Subsea HVDC Grid Transmission</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            Dynamic modeling of long-distance High Voltage Direct Current (HVDC) transmission from isolated island grids to regional mainland networks.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-white/5 text-xs font-mono text-slate-400">
+                        Target: &lt; 2.8% loss per 1,000 km
+                    </div>
+                </div>
+
+                <!-- Vector 3 -->
+                <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between border-t-4 border-indigo-500 hover:border-indigo-400 transition-all">
+                    <div>
+                        <div class="text-xs font-mono text-indigo-400 mb-2">VECTOR 03</div>
+                        <h4 class="text-lg font-bold text-white mb-2">AI Subsurface Mineral Modeling</h4>
+                        <p class="text-xs text-slate-400 leading-relaxed mb-4">
+                            Deploying physics-informed neural networks to predict reactive fluid transport and permanent carbon mineralization in basalt over multi-decade spans.
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-white/5 text-xs font-mono text-slate-400">
+                        Target: 100x simulation speedup
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Accessible Modal for Peer/Visitor Sharing -->
+    <div id="linkedinModal" class="hidden fixed inset-0 bg-navy-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+        <div class="glass-panel-glow rounded-3xl max-w-xl w-full p-6 md:p-7 border border-white/20 shadow-2xl relative" id="modal-container">
+            <button type="button" onclick="closeLinkedInModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-base" aria-label="Close dialog">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white text-base font-bold" aria-hidden="true">
+                    <i class="fa-brands fa-linkedin-in"></i>
+                </div>
+                <div>
+                    <h2 id="modal-share-title" class="text-base font-bold text-white">Share Project on LinkedIn</h2>
+                    <p class="text-xs text-slate-400">Concise post with your live configuration URL automatically attached.</p>
+                </div>
+            </div>
+
+            <!-- Preset Perspective Buttons -->
+            <div class="flex flex-wrap gap-2 mb-3" role="group" aria-label="Post perspective options">
+                <button type="button" onclick="setSharePerspective('standard')" id="btn-share-standard" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-navy-950 font-bold text-xs transition-all">Short & Concise</button>
+                <button type="button" onclick="setSharePerspective('recruiter')" id="btn-share-recruiter" class="px-3 py-1.5 rounded-lg bg-navy-800 text-slate-300 font-semibold text-xs border border-white/10 transition-all">Recruiter Highlights</button>
+                <button type="button" onclick="setSharePerspective('peer')" id="btn-share-peer" class="px-3 py-1.5 rounded-lg bg-navy-800 text-slate-300 font-semibold text-xs border border-white/10 transition-all">Engineering Peer</button>
+            </div>
+
+            <!-- Post Textarea -->
+            <div class="relative">
+                <label for="linkedin-text" class="sr-only">LinkedIn Post Content</label>
+                <textarea id="linkedin-text" rows="8" class="w-full p-3.5 rounded-xl bg-navy-950 border border-white/10 text-slate-200 text-xs font-sans leading-relaxed focus:outline-none focus:border-emerald-500 select-all"></textarea>
+                <div id="copy-badge" class="hidden absolute bottom-3 right-3 bg-emerald-500 text-navy-950 font-bold text-xs px-2.5 py-1 rounded-md shadow" aria-hidden="true">
+                    Copied!
+                </div>
+            </div>
+
+            <!-- Live Link Bar -->
+            <div class="mt-2.5 p-2.5 bg-navy-950 rounded-xl border border-white/5 flex items-center justify-between text-xs font-mono">
+                <span class="text-slate-400 truncate max-w-[320px]" id="display-share-link">Loading URL...</span>
+                <button type="button" onclick="copyPageLink()" class="text-emerald-400 hover:text-emerald-300 flex items-center gap-1">
+                    <i class="fa-solid fa-link" aria-hidden="true"></i> Copy Link
+                </button>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" onclick="copyLinkedInPost()" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-200 font-semibold text-xs border border-white/10">
+                    Copy Text
+                </button>
+                <button type="button" onclick="openLinkedInDirect()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-700 hover:to-blue-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-blue-500/20">
+                    <i class="fa-brands fa-linkedin" aria-hidden="true"></i> Open LinkedIn
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accessible Toast (Live Notification for Screen Readers) -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-emerald-500 text-navy-950 font-bold text-xs px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 pointer-events-none">
+        <i class="fa-solid fa-check" aria-hidden="true"></i>
+        <span id="toast-msg">Copied to clipboard</span>
+    </div>
+
+    <!-- Application Logic & Three.js 3D Engine -->
+    <script>
+        'use strict';
+
+        // Stage Architecture Data
+        const nodeData = {
+            subsurface: {
+                title: 'Production Well & Reservoir Extraction',
+                tag: 'THERMAL EXERGY: 1,820 kJ/kg',
+                desc: 'High-temperature boreholes access basalt formations down to volcanic boundaries. Fluid surfaces as a two-phase mixture (steam and brine). Wellhead valves regulate flow rates to maintain boiling equilibrium.',
+                param1: '24.5 bar',
+                param2: 'Saturated (x = 0.32)',
+                param3: 'Zero Wall Flashing'
+            },
+            separator: {
+                title: 'High-Velocity Steam Separation',
+                tag: 'SEPARATION PURITY: 99.8%',
+                desc: 'Tangential cyclonic separators isolate steam from brine at high velocity, preventing mineral scaling on downstream turbine blades with 99.8% purity.',
+                param1: '48.2 m/s',
+                param2: 'Moisture < 0.05%',
+                param3: 'pH 5.2 Stabilized'
+            },
+            powergen: {
+                title: 'Dual-Flow Turbine Generation',
+                tag: 'TURBINE OUTPUT: 303 MWe',
+                desc: 'High-pressure steam expands through reaction turbines at 3,000 RPM, coupled with condenser cooling to maximize power yield across the grid.',
+                param1: '9.0 bar (dry steam)',
+                param2: 'Vacuum: 0.085 bar',
+                param3: '50.0 Hz Output'
+            },
+            telemetry: {
+                title: 'Real-Time Telemetry & Digital Twin',
+                tag: 'STREAMING LATENCY: 38 ms',
+                desc: 'Edge IoT telemetry streams live temperature, pressure, and flow rates via MQTT to power real-time 3D spatial simulations and remote engineering labs.',
+                param1: '100 Hz Sampling',
+                param2: 'MQTT / WebSockets',
+                param3: 'Sub-50ms Delta'
+            },
+            consumer: {
+                title: 'Engineering Education & Credentialing',
+                tag: 'PIPELINE: K-12 to University',
+                desc: 'Reykjavik University cloud platform delivers interactive engineering modules, validated lab datasets, and verified student credentials.',
+                param1: 'K-12 to University',
+                param2: 'RU Energy School',
+                param3: 'SaaS Platform'
+            }
+        };
+
+        // Presets Definition
+        const presets = {
+            baseline: { p: 22.0, m: 450, co2: 28.0, eta: 88.5 },
+            supercritical: { p: 38.0, m: 750, co2: 35.0, eta: 93.0 },
+            max_sequestration: { p: 25.0, m: 500, co2: 48.0, eta: 89.0 }
+        };
+
+        // 3D Digital Twin Engine (Three.js)
+        let scene, camera, renderer, turbineGroup, rotorMesh, pipeMesh, steamParticles;
+        let isMouseDown = false, mouseX = 0, mouseY = 0;
+        let baseRotorSpeed = 0.05;
+
+        function init3DTwin() {
+            const container = document.getElementById('three-canvas-container');
+            if (!container) return;
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+
+            // Scene & Camera
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+            camera.position.set(0, 8, 22);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(width, height);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0x38bdf8, 1.2);
+            dirLight.position.set(10, 20, 15);
+            scene.add(dirLight);
+
+            const emeraldLight = new THREE.PointLight(0x10b981, 2, 30);
+            emeraldLight.position.set(-8, 5, 5);
+            scene.add(emeraldLight);
+
+            turbineGroup = new THREE.Group();
+
+            // 1. Turbine Housing Cylinder
+            const housingGeo = new THREE.CylinderGeometry(3.5, 3.5, 9, 32, 1, true);
+            const housingMat = new THREE.MeshStandardMaterial({
+                color: 0x141d36,
+                metalness: 0.85,
+                roughness: 0.25,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.4
+            });
+            const housingMesh = new THREE.Mesh(housingGeo, housingMat);
+            housingMesh.rotation.z = Math.PI / 2;
+            turbineGroup.add(housingMesh);
+
+            // 2. Central Shaft & Multi-stage Turbine Blades
+            rotorMesh = new THREE.Group();
+
+            const shaftGeo = new THREE.CylinderGeometry(0.6, 0.6, 11, 24);
+            const shaftMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.1 });
+            const shaft = new THREE.Mesh(shaftGeo, shaftMat);
+            shaft.rotation.z = Math.PI / 2;
+            rotorMesh.add(shaft);
+
+            // Multiple Turbine Blade Stages (High to Low Pressure)
+            const stageRadii = [2.2, 2.7, 3.2, 3.2, 2.7, 2.2];
+            const stagePositions = [-3.5, -2.1, -0.7, 0.7, 2.1, 3.5];
+
+            stagePositions.forEach((posX, idx) => {
+                const radius = stageRadii[idx];
+                const bladeCount = 14;
+                for (let i = 0; i < bladeCount; i++) {
+                    const angle = (i / bladeCount) * Math.PI * 2;
+                    const bladeGeo = new THREE.BoxGeometry(0.08, radius, 0.35);
+                    const bladeMat = new THREE.MeshStandardMaterial({
+                        color: 0x38bdf8,
+                        metalness: 0.8,
+                        roughness: 0.2
+                    });
+                    const blade = new THREE.Mesh(bladeGeo, bladeMat);
+                    blade.position.set(posX, Math.sin(angle) * (radius / 2), Math.cos(angle) * (radius / 2));
+                    blade.rotation.x = angle;
+                    blade.rotation.z = 0.2; // Pitch angle
+                    rotorMesh.add(blade);
+                }
+            });
+            turbineGroup.add(rotorMesh);
+
+            // 3. High-Pressure Wellhead Inlet Pipe
+            const pipeGeo = new THREE.CylinderGeometry(0.9, 0.9, 6, 24);
+            const pipeMat = new THREE.MeshStandardMaterial({
+                color: 0x10b981,
+                metalness: 0.7,
+                roughness: 0.3,
+                emissive: 0x059669,
+                emissiveIntensity: 0.2
+            });
+            pipeMesh = new THREE.Mesh(pipeGeo, pipeMat);
+            pipeMesh.position.set(0, 4.5, 0);
+            turbineGroup.add(pipeMesh);
+
+            // 4. Base Structural Mounts
+            const baseGeo = new THREE.BoxGeometry(11, 0.8, 6);
+            const baseMat = new THREE.MeshStandardMaterial({ color: 0x0b132b, metalness: 0.9, roughness: 0.4 });
+            const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+            baseMesh.position.set(0, -3.8, 0);
+            turbineGroup.add(baseMesh);
+
+            // 5. Steam Particle System
+            const particleCount = 120;
+            const particlesGeo = new THREE.BufferGeometry();
+            const particlePositions = new Float32Array(particleCount * 3);
+
+            for (let i = 0; i < particleCount * 3; i += 3) {
+                particlePositions[i] = (Math.random() - 0.5) * 8;
+                particlePositions[i + 1] = (Math.random() - 0.5) * 4;
+                particlePositions[i + 2] = (Math.random() - 0.5) * 4;
+            }
+
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+            const particleMat = new THREE.PointsMaterial({
+                color: 0x7dd3fc,
+                size: 0.2,
+                transparent: true,
+                opacity: 0.6
+            });
+            steamParticles = new THREE.Points(particlesGeo, particleMat);
+            turbineGroup.add(steamParticles);
+
+            scene.add(turbineGroup);
+
+            // Interactive Orbit Controls via Mouse/Touch
+            container.addEventListener('mousedown', (e) => { isMouseDown = true; mouseX = e.clientX; mouseY = e.clientY; });
+            window.addEventListener('mouseup', () => { isMouseDown = false; });
+            container.addEventListener('mousemove', (e) => {
+                if (!isMouseDown) return;
+                const deltaX = e.clientX - mouseX;
+                const deltaY = e.clientY - mouseY;
+                turbineGroup.rotation.y += deltaX * 0.008;
+                turbineGroup.rotation.x += deltaY * 0.008;
+                mouseX = e.clientX;
+                mouseY = e.clientY;
+            });
+
+            // Touch events for mobile
+            container.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isMouseDown = true;
+                    mouseX = e.touches[0].clientX;
+                    mouseY = e.touches[0].clientY;
+                }
+            });
+            window.addEventListener('touchend', () => { isMouseDown = false; });
+            container.addEventListener('touchmove', (e) => {
+                if (!isMouseDown || e.touches.length !== 1) return;
+                const deltaX = e.touches[0].clientX - mouseX;
+                const deltaY = e.touches[0].clientY - mouseY;
+                turbineGroup.rotation.y += deltaX * 0.008;
+                turbineGroup.rotation.x += deltaY * 0.008;
+                mouseX = e.touches[0].clientX;
+                mouseY = e.touches[0].clientY;
+            });
+
+            // Handle Resize
+            window.addEventListener('resize', () => {
+                if (!container) return;
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            });
+
+            animate3D();
+        }
+
+        function animate3D() {
+            requestAnimationFrame(animate3D);
+
+            if (rotorMesh) {
+                rotorMesh.rotation.x += baseRotorSpeed;
+            }
+
+            if (steamParticles) {
+                const positions = steamParticles.geometry.attributes.position.array;
+                for (let i = 0; i < positions.length; i += 3) {
+                    positions[i] += (Math.random() - 0.5) * 0.04;
+                    positions[i + 1] += 0.02;
+                    if (positions[i + 1] > 3) positions[i + 1] = -2;
+                }
+                steamParticles.geometry.attributes.position.needsUpdate = true;
+            }
+
+            if (!isMouseDown && turbineGroup) {
+                turbineGroup.rotation.y += 0.002; // Gentle idle orbit
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function update3DTwinFromSimulation(P, m, eta) {
+            // Speed directly tied to mass flow and turbine efficiency
+            baseRotorSpeed = 0.02 + (m / 900) * 0.12 * eta;
+            
+            // HUD readouts
+            const currentRPM = Math.round(2400 + (m / 900) * 800 * eta);
+            const statorTemp = (180 + (P * 2.1)).toFixed(1);
+            
+            const rpmEl = document.getElementById('hud-rpm');
+            const tempEl = document.getElementById('hud-temp');
+            if (rpmEl) rpmEl.innerText = currentRPM.toLocaleString();
+            if (tempEl) tempEl.innerText = `${statorTemp} °C`;
+
+            // Adjust Wellhead pipe glow based on pressure
+            if (pipeMesh && pipeMesh.material) {
+                pipeMesh.material.emissiveIntensity = 0.15 + (P / 40) * 0.6;
+            }
+        }
+
+        function selectNode(key) {
+            document.querySelectorAll('.arch-node').forEach(btn => {
+                btn.classList.remove('border-emerald-500', 'border-2', 'bg-navy-900', 'shadow-lg');
+                btn.classList.add('border-white/10');
+                btn.setAttribute('aria-selected', 'false');
+            });
+            const selected = document.getElementById(`node-${key}`);
+            if (selected) {
+                selected.classList.remove('border-white/10');
+                selected.classList.add('border-emerald-500', 'border-2', 'bg-navy-900', 'shadow-lg');
+                selected.setAttribute('aria-selected', 'true');
+            }
+
+            const data = nodeData[key];
+            if (!data) return;
+            document.getElementById('node-title').innerHTML = `<i class="fa-solid fa-gears text-emerald-400"></i> ${data.title}`;
+            document.getElementById('node-tag').innerText = data.tag;
+            document.getElementById('node-desc').innerText = data.desc;
+            document.getElementById('node-param1').innerText = data.param1;
+            document.getElementById('node-param2').innerText = data.param2;
+            document.getElementById('node-param3').innerText = data.param3;
+        }
+
+        // Thermodynamic Simulator Calculation (with defensive math guards)
+        function recalculateSimulation(syncUrl = true) {
+            const pInput = document.getElementById('input-pressure');
+            const mInput = document.getElementById('input-flow');
+            const co2Input = document.getElementById('input-co2');
+            const etaInput = document.getElementById('input-eta');
+
+            // Defensive clamping
+            const P = Math.min(Math.max(parseFloat(pInput.value) || 22.0, 10), 40);
+            const m = Math.min(Math.max(parseFloat(mInput.value) || 450, 100), 900);
+            const co2 = Math.min(Math.max(parseFloat(co2Input.value) || 28.0, 5), 50);
+            const etaRaw = Math.min(Math.max(parseFloat(etaInput.value) || 88.5, 70), 96);
+            const eta = etaRaw / 100.0;
+
+            // Update 3D Twin state
+            update3DTwinFromSimulation(P, m, eta);
+
+            // UI Label updates
+            document.getElementById('val-pressure').innerText = P.toFixed(1) + ' bar';
+            document.getElementById('val-flow').innerText = m.toFixed(0) + ' kg/s';
+            document.getElementById('val-co2').innerText = co2.toFixed(1) + ' g/L';
+            document.getElementById('val-eta').innerText = (eta * 100).toFixed(1) + ' %';
+
+            // ARIA value updates
+            pInput.setAttribute('aria-valuenow', P);
+            pInput.setAttribute('aria-valuetext', `${P.toFixed(1)} bar`);
+            mInput.setAttribute('aria-valuenow', m);
+            mInput.setAttribute('aria-valuetext', `${m.toFixed(0)} kg per second`);
+            co2Input.setAttribute('aria-valuenow', co2);
+            co2Input.setAttribute('aria-valuetext', `${co2.toFixed(1)} grams per liter`);
+            etaInput.setAttribute('aria-valuenow', etaRaw);
+            etaInput.setAttribute('aria-valuetext', `${etaRaw.toFixed(1)} percent`);
+
+            // Thermodynamic formula calculations
+            const delta_h = 360 + (P * 5.5);
+            const power_MW = Math.max(0, (m * delta_h * eta * 0.001) * 0.72);
+            const thermal_MW = Math.max(0, (m * 0.65 * (120 - 40) * 4.184) * 0.001 * 1.8);
+            const homes_powered = Math.round(power_MW * 833);
+            const co2_tons_yr = Math.max(0, ((m * 0.35) * (co2 / 1000.0) * 3600 * 8760 * 0.95) / 1000.0);
+            const exergy_eff = Math.min(100, Math.max(0, 38 + (P * 0.45) + (eta * 12)));
+
+            // Update UI outputs
+            document.getElementById('res-power').innerHTML = `${power_MW.toFixed(1)} <span class="text-xs font-normal text-emerald-400 font-mono">MWe</span>`;
+            document.getElementById('res-thermal').innerHTML = `${thermal_MW.toFixed(1)} <span class="text-xs font-normal text-cyan-400 font-mono">MWth</span>`;
+            document.getElementById('res-co2-mineral').innerHTML = `${co2_tons_yr.toFixed(1)} <span class="text-xs font-normal text-amber-400 font-mono">kTon/yr</span>`;
+            document.getElementById('res-exergy').innerHTML = `${exergy_eff.toFixed(1)} <span class="text-xs font-normal text-indigo-400 font-mono">%</span>`;
+            document.getElementById('res-homes').innerText = homes_powered.toLocaleString();
+
+            // Energy Bar percentages
+            const total = power_MW + thermal_MW + (m * 0.1);
+            const pElec = total > 0 ? Math.round((power_MW / total) * 100) : 35;
+            const pHeat = total > 0 ? Math.round((thermal_MW / total) * 100) : 45;
+            const pReinj = Math.max(0, 100 - pElec - pHeat);
+
+            document.getElementById('bar-elec').style.width = pElec + '%';
+            document.getElementById('bar-district').style.width = pHeat + '%';
+            document.getElementById('bar-losses').style.width = pReinj + '%';
+
+            document.getElementById('pct-elec').innerText = pElec + '%';
+            document.getElementById('pct-heat').innerText = pHeat + '%';
+            document.getElementById('pct-reinj').innerText = pReinj + '%';
+
+            if (syncUrl && window.history && window.history.replaceState) {
+                const url = new URL(window.location);
+                url.searchParams.set('p', P.toFixed(1));
+                url.searchParams.set('m', m.toFixed(0));
+                url.searchParams.set('co2', co2.toFixed(1));
+                url.searchParams.set('eta', etaRaw.toFixed(1));
+                window.history.replaceState({}, '', url);
+            }
+        }
+
+        function loadPreset(name) {
+            const config = presets[name];
+            if (!config) return;
+            document.getElementById('input-pressure').value = config.p;
+            document.getElementById('input-flow').value = config.m;
+            document.getElementById('input-co2').value = config.co2;
+            document.getElementById('input-eta').value = config.eta;
+            recalculateSimulation();
+            showToast(`Loaded ${name.replace('_', ' ')} preset`);
+        }
+
+        function resetDefaults() {
+            loadPreset('baseline');
+        }
+
+        function loadFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.has('p')) document.getElementById('input-pressure').value = params.get('p');
+            if (params.has('m')) document.getElementById('input-flow').value = params.get('m');
+            if (params.has('co2')) document.getElementById('input-co2').value = params.get('co2');
+            if (params.has('eta')) document.getElementById('input-eta').value = params.get('eta');
+            recalculateSimulation(false);
+        }
+
+        // Data Export Features
+        function exportDataJSON() {
+            const data = {
+                timestamp: new Date().toISOString(),
+                location: "Hellisheiði / Reykjavik University",
+                parameters: {
+                    wellhead_pressure_bar: parseFloat(document.getElementById('input-pressure').value),
+                    mass_flow_rate_kgs: parseFloat(document.getElementById('input-flow').value),
+                    co2_density_gl: parseFloat(document.getElementById('input-co2').value),
+                    turbine_efficiency_pct: parseFloat(document.getElementById('input-eta').value)
+                },
+                calculations: {
+                    electrical_power_MWe: parseFloat(document.getElementById('res-power').innerText),
+                    thermal_flux_MWth: parseFloat(document.getElementById('res-thermal').innerText),
+                    carbon_mineralization_kTon_yr: parseFloat(document.getElementById('res-co2-mineral').innerText),
+                    exergy_efficiency_pct: parseFloat(document.getElementById('res-exergy').innerText)
+                }
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            downloadBlob(blob, 'iceland_energy_simulation.json');
+            showToast('Exported simulation to JSON');
+        }
+
+        function exportDataCSV() {
+            const p = document.getElementById('input-pressure').value;
+            const m = document.getElementById('input-flow').value;
+            const co2 = document.getElementById('input-co2').value;
+            const eta = document.getElementById('input-eta').value;
+            const pwr = parseFloat(document.getElementById('res-power').innerText);
+            const th = parseFloat(document.getElementById('res-thermal').innerText);
+            const carb = parseFloat(document.getElementById('res-co2-mineral').innerText);
+            const ex = parseFloat(document.getElementById('res-exergy').innerText);
+
+            const csv = `Parameter,Value,Unit\nPressure,${p},bar\nMassFlow,${m},kg/s\nCO2_Density,${co2},g/L\nTurbine_Efficiency,${eta},%\nElectrical_Output,${pwr},MWe\nThermal_Yield,${th},MWth\nCarbon_Stored,${carb},kTon/yr\nExergy_Efficiency,${ex},%\n`;
+            const blob = new Blob([csv], { type: 'text/csv' });
+            downloadBlob(blob, 'iceland_energy_simulation.csv');
+            showToast('Exported simulation to CSV');
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function getLiveUrl() {
+            return window.location.href.startsWith('http') 
+                ? window.location.href 
+                : 'https://github.com/your-username/iceland-energy-dossier';
+        }
+
+        // Modern Unified Clipboard Helper
+        async function copyToClipboard(text, successMsg) {
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    showToast(successMsg);
+                    return true;
+                } catch (err) {
+                    // Fallback below
+                }
+            }
+            // Fallback for iframe/legacy
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-999999px';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            try {
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg);
+                return true;
+            } catch (err) {
+                document.body.removeChild(ta);
+                showToast('Please press Ctrl+C / Cmd+C to copy');
+                return false;
+            }
+        }
+
+        function copyPageLink() {
+            copyToClipboard(getLiveUrl(), 'Project link copied to clipboard');
+        }
+
+        function copyConfigURL() {
+            copyToClipboard(window.location.href, 'Configuration URL copied with state');
+        }
+
+        // Shorter, high-conversion post templates
+        function getShareTemplate(type) {
+            const url = getLiveUrl();
+            const templates = {
+                standard: `⚡ How does Iceland run on a 99.9% clean grid with zero fossil base-load?
+
+During our engineering immersion with Reykjavik University, we modeled the end-to-end energy architecture of the Hellisheiði geothermal station.
+
+Key project deliverables:
+• 303 MWe power generation cascaded into 280+ MWth district heating
+• Permanent carbon mineralization in basalt (Carbfix model)
+• Real-time digital twin telemetry (< 42ms latency) for STEM labs
+
+Interactive 3D model & simulator:
+👉 ${url}
+
+#CleanTech #Energy #Engineering #Geothermal #SystemsArchitecture`,
+
+                recruiter: `🚀 Engineered an interactive geothermal energy model & 3D digital twin architecture based on our capstone research at Reykjavik University (Iceland).
+
+Technical highlights:
+1. Multi-stage steam separation (1,820 kJ/kg enthalpy)
+2. Closed-loop heat + power co-generation (50%+ exergy efficiency)
+3. Subsurface CO2-to-stone mineralization in < 24 months
+
+Future research directions: Supercritical fluid dynamics & AI-driven subsurface transport modeling.
+
+Explore the live 3D simulator here:
+👉 ${url}
+
+#Engineering #CleanEnergy #SystemsEngineering #Research #ReykjavikUniversity`,
+
+                peer: `💡 Check out this interactive energy systems model built from field research in Iceland with Reykjavik University.
+
+Includes a live 3D turbine digital twin and thermodynamic sandbox calculating power output, district heat yield, and carbon mineralization rates in real time.
+
+Live link:
+👉 ${url}
+
+#STEM #Geothermal #Simulation #CleanTech`
+            };
+
+            return templates[type] || templates.standard;
+        }
+
+        let currentPerspective = 'standard';
+        let lastFocusedElement = null;
+
+        function openLinkedInModal() {
+            lastFocusedElement = document.activeElement;
+            const url = getLiveUrl();
+            document.getElementById('display-share-link').innerText = url;
+            setSharePerspective(currentPerspective);
+            
+            const modal = document.getElementById('linkedinModal');
+            modal.classList.remove('hidden');
+            document.getElementById('btn-open-share').setAttribute('aria-expanded', 'true');
+            
+            document.getElementById('btn-share-standard').focus();
+            document.addEventListener('keydown', handleModalKeydown);
+        }
+
+        function closeLinkedInModal() {
+            const modal = document.getElementById('linkedinModal');
+            modal.classList.add('hidden');
+            document.getElementById('btn-open-share').setAttribute('aria-expanded', 'false');
+            document.removeEventListener('keydown', handleModalKeydown);
+            if (lastFocusedElement) lastFocusedElement.focus();
+        }
+
+        function handleModalKeydown(e) {
+            if (e.key === 'Escape') {
+                closeLinkedInModal();
+                return;
+            }
+            if (e.key === 'Tab') {
+                const modal = document.getElementById('modal-container');
+                const focusable = modal.querySelectorAll('button, textarea, a, input');
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+
+                if (e.shiftKey) {
+                    if (document.activeElement === first) {
+                        last.focus();
+                        e.preventDefault();
+                    }
+                } else {
+                    if (document.activeElement === last) {
+                        first.focus();
+                        e.preventDefault();
+                    }
+                }
+            }
+        }
+
+        function setSharePerspective(type) {
+            currentPerspective = type;
+            ['standard', 'recruiter', 'peer'].forEach(t => {
+                const btn = document.getElementById(`btn-share-${t}`);
+                if (btn) {
+                    btn.className = "px-3 py-1.5 rounded-lg bg-navy-800 text-slate-300 font-semibold text-xs border border-white/10 transition-all";
+                }
+            });
+
+            const activeBtn = document.getElementById(`btn-share-${type}`);
+            if (activeBtn) {
+                activeBtn.className = "px-3 py-1.5 rounded-lg bg-emerald-500 text-navy-950 font-bold text-xs transition-all";
+            }
+
+            document.getElementById('linkedin-text').value = getShareTemplate(type);
+        }
+
+        async function copyLinkedInPost() {
+            const textarea = document.getElementById('linkedin-text');
+            const success = await copyToClipboard(textarea.value, 'Post text copied to clipboard');
+            if (success) {
+                const badge = document.getElementById('copy-badge');
+                badge.classList.remove('hidden');
+                setTimeout(() => badge.classList.add('hidden'), 2000);
+            }
+        }
+
+        function openLinkedInDirect() {
+            const text = encodeURIComponent(document.getElementById('linkedin-text').value);
+            window.open(`https://www.linkedin.com/feed/?shareActive=true&text=${text}`, '_blank');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Global Shortcut: Press 'L' to toggle LinkedIn share dialog
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.key === 'l' || e.key === 'L') {
+                const modal = document.getElementById('linkedinModal');
+                if (modal.classList.contains('hidden')) {
+                    openLinkedInModal();
+                } else {
+                    closeLinkedInModal();
+                }
+            }
+        });
+
+        // Initialize on Window Load
+        window.onload = function() {
+            init3DTwin();
+            loadFromURL();
+            selectNode('subsurface');
+        };
+    </script>
+</body>
+</html>
